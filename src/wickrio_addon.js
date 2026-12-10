@@ -176,9 +176,19 @@ class WickrIOAddon extends EventEmitter {
   async cmdSetFileStreaming(dest, baseName, maxSize, attachmentLoc) {
     if (this.debug) console.log('in cmdSetFileStreaming')
 
-    const command = '{ "action" : "set_streaming", "type" : "file", "destination" : "' + dest +
-              '",  "base_name" : "' + baseName + '", "max_file_size" : ' + maxSize + 
-              ', "attachments" : "' + attachmentLoc + '" }';
+    const maxFileSize = Number(maxSize);
+    if (!Number.isFinite(maxFileSize)) {
+      throw 'cmdSetFileStreaming: maxSize must be a number!';
+    }
+    const commandObj = {
+      action : 'set_streaming',
+      type : 'file',
+      destination : dest,
+      base_name : baseName,
+      max_file_size : maxFileSize,
+      attachments : attachmentLoc,
+    }
+    const command = JSON.stringify(commandObj);
 
     // Send command to the engine
     const result = await this.queueCommands.sendMessage(command);
@@ -188,7 +198,11 @@ class WickrIOAddon extends EventEmitter {
   async cmdPostEvent(event) {
     if (this.debug) console.log('in cmdPostEvent')
 
-    const command = '{ "action" : "post_event", "event" : "' + event + '" }';
+    const commandObj = {
+      action : 'post_event',
+      event : event,
+    }
+    const command = JSON.stringify(commandObj);
 
     // Send command to the engine
     const result = await this.queueCommands.sendMessage(command);
@@ -198,7 +212,11 @@ class WickrIOAddon extends EventEmitter {
   async cmdSetMsgCallback(callback) {
     if (this.debug) console.log('in cmdSetMsgCallback')
 
-    const command = '{ "action" : "set_urlcallback", "callback" : "' + callback + '" }';
+    const commandObj = {
+      action : 'set_urlcallback',
+      callback : callback,
+    }
+    const command = JSON.stringify(commandObj);
 
     // Send command to the engine
     const result = await this.queueCommands.sendMessage(command);
@@ -228,7 +246,11 @@ class WickrIOAddon extends EventEmitter {
   async cmdSetEventCallback(callback) {
     if (this.debug) console.log('in cmdSetEventCallback')
 
-    const command = '{ "action" : "set_eventurlcallback", "callback" : "' + callback + '" }';
+    const commandObj = {
+      action : 'set_eventurlcallback',
+      callback : callback,
+    }
+    const command = JSON.stringify(commandObj);
 
     // Send command to the engine
     const result = await this.queueCommands.sendMessage(command);
@@ -1618,7 +1640,12 @@ class WickrIOAddon extends EventEmitter {
   async cmdSetControl(controlKey, controlValue) {
     if (this.debug) console.log('in cmdSetControl')
 
-    const command = '{ "action" : "set_control", "' + controlKey + '" : "' + controlValue + '" }';
+    // action is last so that a controlKey of "action" cannot replace it
+    const commandObj = {
+      [controlKey] : controlValue,
+      action : 'set_control',
+    }
+    const command = JSON.stringify(commandObj);
 
     // Send command to the engine
     const result = await this.queueCommands.sendMessage(command);
